@@ -9,7 +9,7 @@ export interface Person {
 export function usePersons() {
   const [persons, setPersons] = useState<Person[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const url = "http://localhost:8081/api/persons";
+  const url = "http://localhost:8080/api/persons";
   async function viewPersons(): Promise<void> {
     setLoading(true);
     try {
@@ -50,7 +50,6 @@ export function usePersons() {
       await viewPersons();
     }
   }
-
   useEffect(() => {
     void viewPersons();
   }, []);

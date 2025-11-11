@@ -1,0 +1,48 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: db
+    environment:
+      MYSQL_ROOT_PASSWORD: tua_password
+      MYSQL_DATABASE: tuo_database
+    ports:
+      - "3307:3306"
+    networks:
+      - my_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - ./initdb:/docker-entrypoint-initdb.d
+
+  java_app:
+    build: ./server
+    container_name: java_app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/$tuo_database
+      SPRING_DATASOURCE_USERNAME: tua_user
+      SPRING_DATASOURCE_PASSWORD: tua_password
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - my_network
+
+  react_app:
+    build: ./client
+    container_name: react_app
+    ports:
+      - "5173:5173"
+    depends_on:
+      - db
+      - java_app
+    networks:
+      - my_network
+
+networks:
+  my_network:
+    driver: bridge
